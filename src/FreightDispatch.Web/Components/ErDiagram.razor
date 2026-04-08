@@ -1,0 +1,23 @@
+@inject IJSRuntime JS
+
+<div id="er-@LoadId" style="width:100%;overflow:auto;"></div>
+
+@code {
+    [Parameter] public Guid LoadId { get; set; }
+    [Parameter] public FreightDispatch.Application.DTOs.LoadDiagramDto? Data { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && Data != null)
+            await JS.InvokeVoidAsync("renderMermaidDiagram", $"er-{LoadId}", BuildDiagram());
+    }
+
+    private string BuildDiagram() => $"""
+        erDiagram
+          LOAD {{
+            string id "{Data!.LoadId}"
+            string status "{Data.Status}"
+          }}
+          LOAD ||--|| DRIVER : transported_by
+        """;
+}
